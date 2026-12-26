@@ -1,10 +1,14 @@
 // Öğrencinin belgesiyle ilgili, ana sayfa ile Belgelerim'in ortak kullandığı parçalar.
 import { el } from "./arac.js";
 import { belgeOkut, belgeYukle, bugunIso, istek } from "./ortak.js";
-import { simge } from "./simgeler.js";
 
-export const ASAMALAR = ["Bilgiler", "İmza", "Komisyon", "Sonuç"];
+const ASAMALAR = ["Bilgiler", "İmza", "Komisyon", "Sonuç"];
 export const ASAMA = { taslak: 0, imza_bekliyor: 1, duzeltme: 1, yuklendi: 2, komisyonda: 2, onaylandi: 4 };
+
+// Belgenin dört aşaması; bulunduğu aşama koyu yazılır.
+export const asamaCizgisi = (adim, ad = "Staj süreci") =>
+  el("ol", { class: "yol", "aria-label": ad },
+    ...ASAMALAR.map((a, i) => el("li", { class: i < adim ? "bitti" : i === adim ? "simdi" : "", "aria-current": i === adim ? "step" : null }, a)));
 
 export async function belgeEkle() {
   const { id } = await (await istek("POST", "belgeler")).json();
@@ -25,13 +29,13 @@ export function yuklemeUyarisi(b) {
 
 // `yap`, verilen işi çalıştırır; hatayı gösterir ve sayfayı yeniler.
 export function yuklemeFormu(b, baslik, yap) {
-  const ad = el("span", { class: "dosya-adi", "aria-live": "polite" }, "PDF'i buraya bırakın ya da dokunup seçin");
+  const ad = el("span", { class: "dosya-adi", "aria-live": "polite" }, "ya da PDF'i buraya sürükleyin");
   const kutu = el("div", { class: "birak" });
   const dosya = el("input", {
     type: "file", id: `dosya-${b.id}`, accept: "application/pdf,.pdf", required: true,
     onchange: () => {
       const secilen = dosya.files[0];
-      ad.textContent = secilen ? secilen.name : "PDF'i buraya bırakın ya da dokunup seçin";
+      ad.textContent = secilen ? secilen.name : "ya da PDF'i buraya sürükleyin";
       kutu.classList.toggle("dolu", !!secilen);
     },
     ondragenter: () => kutu.classList.add("ustunde"),
@@ -41,7 +45,7 @@ export function yuklemeFormu(b, baslik, yap) {
   const tarih = el("input", { type: "date", id: `tarih-${b.id}`, max: bugunIso(), required: true });
   const gonder = el("button", { class: "dugme ana" }, "Yükle");
   // Dosya girdisi kutunun tamamını kaplar; sürükleyip bırakmayı tarayıcı kendisi yapar.
-  kutu.append(simge("bulut"), el("label", { for: dosya.id }, "Taranmış belge (PDF)"), ad, dosya);
+  kutu.append(el("span", { class: "dugme sade", "aria-hidden": "true" }, "Dosya seç"), ad, dosya);
   return el(
     "form",
     {
@@ -62,7 +66,7 @@ export function yuklemeFormu(b, baslik, yap) {
       },
     },
     el("h4", {}, baslik),
-    kutu,
+    el("div", { class: "alan" }, el("label", { for: dosya.id }, "Taranmış belge (PDF)"), kutu),
     b.okuma_acik && el("p", { class: "ipucu" }, "Dosyayı Google'ın yapay zekâsı Gemini okur ve Google içeriği kullanabilir. Yalnızca uydurma belge yükleyin."),
     el("div", { class: "yukleme-alt" },
       el("div", { class: "alan" }, el("label", { for: tarih.id }, "Belgeye yazdığınız onay tarihi"), tarih), gonder),

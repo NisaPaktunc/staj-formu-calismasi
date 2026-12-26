@@ -42,11 +42,13 @@ Taslak → İmza bekliyor → Yüklendi → Komisyonda → Onaylandı ya da Düz
 - İmza ya da kaşe kutusunun üzerine PDF'e ayrıca eklenmiş resim ve çizimler komisyona not olarak gösterilir. Aynı görüntü başka belgede de varsa bu da yazar. Karar değiştirmezler.
 - Bilgiler değiştikten sonra eski dosya, düzeltme istendikten sonra aynı dosya yeniden yüklenemez. Yalnızca onay tarihi yanlış bildirildiyse aynı dosya kabul edilir.
 - Komisyon şu durumlarda ayrıca uyarılır: öğrencinin tarihleri çakışan başka belgesi var, belge başvuruların son gününden sonra yüklenmiş, aynı dosya başka belgede de var.
+- Karar verilince öğrenci ve komisyon denetim raporunu PDF olarak indirebilir (`ek1surec/rapor.py`). Raporda kimlik numarası, telefon ve e-posta yoktur.
+- Kurallar sayfası (`ek1web/static/kurallar.html`) maddeleri kısaca anlatır. Kural ya da ayar değişirse sayfa da elle güncellenir; test, sayfadaki sabit değerleri kodla karşılaştırır.
 - "Ön karara katıl" düğmesi, sistemin emin olmadığı kararları kapsamaz.
 
 ## Görünüm
 
-Renkler `ek1web/static/stil.css` başındaki değişkenlerdedir; koyu tema aynı adları `data-tema="koyu"` altında yeniden tanımlar. Yeni bir renk iki temaya da eklenir. Temayı `tema.js` seçer ve stil dosyasından önce yüklenir. Menü ve üst çubuk `ortak.js` içindeki `kabuk` işlevindedir. Çizimler `cizim/` klasöründe, simgeler `simgeler.js` içindedir. Önizlenen kâğıt her temada beyaz kalır.
+Renkler `ek1web/static/stil.css` başındaki değişkenlerdedir; koyu tema aynı adları `data-tema="koyu"` altında yeniden tanımlar. Yeni bir renk iki temaya da eklenir. Temayı `tema.js` seçer ve stil dosyasından önce yüklenir. Üst çubuk, menü, sayfa başlığı ve alt bilgi `ortak.js` içindeki `kabuk` işlevindedir. Çizim ve süs simgesi kullanılmaz. Girişteki ve ana sayfadaki form resmi, `kagit.js` önizlemesidir; ana sayfada öğrencinin kendi bilgilerini gösterir. Önizlenen kâğıt her temada beyaz kalır.
 
 ## Vercel ve Supabase
 

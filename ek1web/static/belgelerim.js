@@ -1,6 +1,6 @@
 import { el, noktali } from "./arac.js";
-import { DURUMLAR, durumEtiketi, hataGoster, indir, istek, kabuk, oku, sor, yukleneniIndir, zamanYaz } from "./ortak.js";
-import { ASAMA, ASAMALAR, belgeEkle, yuklemeFormu, yuklemeUyarisi } from "./surec.js";
+import { DURUMLAR, acilis, durumEtiketi, hataGoster, indir, istek, kabuk, oku, raporuIndir, sor, yukleneniIndir, zamanYaz } from "./ortak.js";
+import { ASAMA, asamaCizgisi, belgeEkle, yuklemeFormu, yuklemeUyarisi } from "./surec.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -22,6 +22,9 @@ const formaGit = (b, yazi, sinif = "sade") => el("a", { class: `dugme ${sinif}`,
 const formuIndir = (b) =>
   yap(async () => indir(await (await istek("POST", `belgeler/${b.id}/pdf`)).blob(), "ek1-staj-formu.pdf"));
 
+const rapor = (b) => dugme("Denetim raporunu indir", () => yap(() => raporuIndir(b.id)));
+const dosyayaBak = (b) => el("button", { type: "button", class: "baglanti-dugme", onclick: () => yukleneniIndir(b.yukleme.id) }, "Yüklediğim dosyayı indir");
+
 function eylemler(b) {
   const sil = dugme("Sil", async () => {
     if (await sor("Belge silinsin mi?", "Yazdığınız bilgiler silinir, geri alınamaz.", "Sil")) yap(() => istek("DELETE", `belgeler/${b.id}`));
@@ -41,22 +44,21 @@ function eylemler(b) {
       ];
     case "yuklendi":
       return [
-        el("p", {}, `${zamanYaz(b.yukleme.zaman)} tarihinde yüklendi, komisyonun açması bekleniyor.`),
+        el("p", {}, `${zamanYaz(b.yukleme.zaman)} tarihinde yüklendi, komisyonun açması bekleniyor. `, dosyayaBak(b)),
         yuklemeUyarisi(b),
         el("details", { open: !!yuklemeUyarisi(b) }, el("summary", {}, "Yanlış dosya mı yüklediniz?"), yuklemeFormu(b, "Dosyayı değiştirin", yap)),
       ];
     case "komisyonda":
-      return [el("p", {}, "Komisyon belgenizi inceliyor. Sonuç burada görünecek.")];
+      return [el("p", {}, "Komisyon belgenizi inceliyor. Sonuç burada görünecek. ", dosyayaBak(b))];
     case "onaylandi":
       return [
         el("p", {}, `${zamanYaz(b.karar.zaman)} tarihinde onaylandı.`, b.karar.aciklama ? ` ${b.karar.aciklama}` : ""),
-        el("div", { class: "eylemler" }, dugme("Onaylı belgeyi indir", () => yukleneniIndir(b.yukleme.id), "ana")),
+        el("div", { class: "eylemler" }, dugme("Onaylı belgeyi indir", () => yukleneniIndir(b.yukleme.id), "ana"), rapor(b)),
       ];
   }
 }
 
 function kart(b) {
-  const adim = ASAMA[b.durum];
   // Düzeltme notu, öğrenci belgeyi yeniden yükleyene kadar görünür kalır.
   const notVar = b.karar && !b.karar.onaylandi && ["duzeltme", "taslak", "imza_bekliyor"].includes(b.durum);
   // Üye açıklamayı elle değiştirmiş olabilir; yazmadığı maddeler de görünsün.
@@ -66,17 +68,17 @@ function kart(b) {
     { class: "kart", "data-belge": b.id },
     el("div", { class: "kart-ust" },
       el("div", {},
-        el("h3", {}, b.firma || "Adı yazılmamış firma"),
+        el("h2", {}, b.firma || "Adı yazılmamış firma"),
         el("p", { class: "soluk" }, b.baslama && b.bitis ? `${noktali(b.baslama)} - ${noktali(b.bitis)}` : "Staj tarihleri seçilmedi")),
       durumEtiketi(b.durum)),
-    el("ol", { class: "yol", "aria-label": `Aşama: ${DURUMLAR[b.durum]}` },
-      ...ASAMALAR.map((ad, i) => el("li", { class: i < adim ? "bitti" : i === adim ? "simdi" : "" }, ad))),
+    asamaCizgisi(ASAMA[b.durum], `Aşama: ${DURUMLAR[b.durum]}`),
     notVar && el("div", { class: "sonuc kotu-kutu" },
       el("h4", {}, "Komisyonun düzeltme notu"),
       el("p", { class: "cok-satir" }, b.karar.aciklama),
       digerYanlislar.length > 0 && el("p", {}, `Yanlış bulunan diğer maddeler: ${digerYanlislar.join(", ")}.`),
       !b.karar.isyeri_uygun && el("p", {}, "İşyeri staj için uygun bulunmadı."),
-      el("p", { class: "soluk" }, `${b.karar.uye}, ${zamanYaz(b.karar.zaman)}`)),
+      el("p", { class: "soluk" }, `${b.karar.uye}, ${zamanYaz(b.karar.zaman)}`),
+      el("div", { class: "eylemler" }, rapor(b), el("a", { class: "dugme sade", href: "/kurallar" }, "Kurallara bak"))),
     ...eylemler(b),
   );
 }
@@ -86,13 +88,10 @@ async function listele() {
   $("liste").replaceChildren(
     ...(belgeler.length
       ? belgeler.map(kart)
-      : [el("div", { class: "kart bos" }, el("h3", {}, "Henüz belgeniz yok"), el("p", {}, "Yeni belge ile staj bilgilerinizi yazın. Sistem imzalanacak PDF'i hazırlar."))]),
+      : [el("div", { class: "kart bos" }, el("h2", {}, "Henüz belgeniz yok"), el("p", {}, "Yeni belge ile staj bilgilerinizi yazın. Sistem imzalanacak PDF'i hazırlar."))]),
   );
 }
 
-$("yeni").addEventListener("click", () => yap(belgeEkle));
-
-const kisi = await oku("ben");
-if (kisi.rol !== "ogrenci") location.replace("/");
-kabuk("Belgelerim", { kisi });
+const [kisi] = await acilis("ogrenci");
+kabuk("Belgelerim", { kisi, dugmeler: [dugme("Yeni belge", () => yap(belgeEkle), "ana")] });
 yap(async () => {});

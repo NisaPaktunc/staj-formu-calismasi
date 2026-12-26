@@ -1,8 +1,8 @@
 // Öğrencinin ana sayfası: sıradaki iş, süreç, kalan süre, yükleme ve takvim.
 import { el, kisaTarih, noktali, uzunTarih } from "./arac.js";
-import { durumEtiketi, gunFarki, hataGoster, istek, kabuk, karsilama, oku, zamanYaz } from "./ortak.js";
-import { simge } from "./simgeler.js";
-import { ASAMA, ASAMALAR, belgeEkle, yuklemeFormu, yuklemeUyarisi } from "./surec.js";
+import { kagitKur } from "./kagit.js";
+import { acilis, durumEtiketi, gunFarki, hataGoster, istek, kabuk, oku, zamanYaz } from "./ortak.js";
+import { ASAMA, asamaCizgisi, belgeEkle, yuklemeFormu, yuklemeUyarisi } from "./surec.js";
 import { takvimKur } from "./takvim.js";
 
 const $ = (id) => document.getElementById(id);
@@ -23,7 +23,7 @@ async function yap(is) {
 const baglanti = (href, yazi, sinif = "ana") => el("a", { class: `dugme ${sinif}`, href }, yazi);
 const yeniDugmesi = () => el("button", { type: "button", class: "dugme ana", id: "yeni", onclick: () => yap(belgeEkle) }, "Staj formunu doldur");
 
-// Belgenin durumuna göre karşılama metni ve düğmesi
+// Belgenin durumuna göre sıradaki iş ve düğmesi
 function siradaki(b) {
   if (!b) return ["Bilgilerinizi yazın, sistem imzalanacak formu hazırlasın.", yeniDugmesi()];
   const firma = b.firma || "Staj";
@@ -38,15 +38,11 @@ function siradaki(b) {
 }
 
 const kart = (sinif, baslik, ek, ...icerik) =>
-  el("section", { class: `kart ${sinif}` }, el("div", { class: "kart-baslik" }, el("h2", {}, baslik), ek), ...icerik);
+  el("section", { class: sinif }, el("div", { class: "kart-baslik" }, el("h2", {}, baslik), ek), ...icerik);
 
-function surecKarti(b) {
-  const adim = b ? ASAMA[b.durum] : 0;
-  return kart("p-surec", "Staj süreciniz", b && el("span", { class: "soluk" }, b.firma || "Adı yazılmamış firma"),
-    el("ol", { class: "surec" }, ...ASAMALAR.map((ad, i) =>
-      el("li", { class: i < adim ? "bitti" : i === adim ? "simdi" : "", "aria-current": i === adim ? "step" : null },
-        el("span", { class: "nokta", "aria-hidden": "true" }, i < adim ? "✓" : String(i + 1)), el("span", {}, ad)))),
-    b ? el("p", { class: "surec-durum" }, "Belgenin durumu: ", durumEtiketi(b.durum)) : el("p", { class: "soluk surec-durum" }, "Formu doldurunca süreç başlar."));
+function siradakiIs(b) {
+  const [metin, eylem] = siradaki(b);
+  return el("section", { class: "p-siradaki" }, el("h2", {}, metin), asamaCizgisi(b ? ASAMA[b.durum] : 0), eylem);
 }
 
 // Öğrenciyi şu an ilgilendiren tarih: önce son yükleme günü, belge gidince stajın kendisi.
@@ -59,11 +55,9 @@ function sayac(b, t, yil) {
 function kalanKarti(b, t, yil) {
   const [yazi, iso] = sayac(b, t, yil);
   const gun = gunFarki(iso);
-  return el("section", { class: "kart p-kalan", "aria-label": "Kalan süre" },
-    simge("takvim"),
-    el("div", {}, el("h2", {}, yazi),
-      el("p", { class: "buyuk" }, gun > 0 ? `${gun} gün` : gun === 0 ? "Bugün" : "Geçti"),
-      el("p", { class: "soluk" }, uzunTarih(iso))));
+  return el("section", { class: "p-kalan" },
+    el("h2", {}, yazi),
+    el("p", {}, el("strong", { class: "buyuk" }, gun > 0 ? `${gun} gün` : gun === 0 ? "Bugün" : "Geçti"), ` ${uzunTarih(iso)}`));
 }
 
 function yuklemeKarti(b) {
@@ -75,8 +69,7 @@ function yuklemeKarti(b) {
   }
   if (b && b.durum !== "taslak") {
     return kart("p-yukle", "Yüklenen belge", null,
-      el("div", { class: "durum-alani" }, simge("tamam"), el("p", {}, `${zamanYaz(b.yukleme.zaman)} tarihinde yüklendi.`),
-        el("p", { class: "soluk" }, b.durum === "onaylandi" ? "Komisyon belgeyi onayladı." : "Komisyonun kararı burada ve Belgelerim sayfasında görünecek.")),
+      el("p", {}, `${zamanYaz(b.yukleme.zaman)} tarihinde yüklendi. `, b.durum === "onaylandi" ? "Komisyon belgeyi onayladı." : "Komisyonun kararı burada ve Belgelerim sayfasında görünecek."),
       b.durum === "yuklendi" && yuklemeUyarisi(b),
       b.durum === "yuklendi" && yuklemeUyarisi(b) && baglanti("/belgelerim", "Dosyayı değiştir", "sade"));
   }
@@ -92,8 +85,7 @@ function belgelerKarti(belgeler) {
   return kart("p-belgeler", "Belgelerim", el("a", { href: "/belgelerim" }, "Tümünü gör"),
     belgeler.length
       ? el("ul", { class: "kisa-liste" }, ...belgeler.slice(0, 4).map((b) =>
-          el("li", {}, el("span", { class: "yuvarlak" }, simge("belge")),
-            el("span", {}, el("strong", {}, b.firma || "Adı yazılmamış firma"), el("span", { class: "soluk" }, b.baslama && b.bitis ? `${noktali(b.baslama)} - ${noktali(b.bitis)}` : "Staj tarihleri seçilmedi")),
+          el("li", {}, el("span", {}, el("strong", {}, b.firma || "Adı yazılmamış firma"), el("span", { class: "soluk" }, b.baslama && b.bitis ? `${noktali(b.baslama)} - ${noktali(b.bitis)}` : "Staj tarihleri seçilmedi")),
             durumEtiketi(b.durum))))
       : el("p", { class: "soluk" }, "Henüz belgeniz yok."));
 }
@@ -115,16 +107,21 @@ async function ciz() {
   const sira = (b) => (b.durum === "yuklendi" && yuklemeUyarisi(b) ? -1 : ONCELIK.indexOf(b.durum));
   belgeler.sort((x, y) => sira(x) - sira(y) || y.guncelleme.localeCompare(x.guncelleme));
   const b = belgeler[0];
+  const degerler = b ? (await oku(`belgeler/${b.id}`)).degerler : {};
   let t = null;
   if (b?.baslama) {
-    const { cumartesi = "" } = (await oku(`belgeler/${b.id}`)).degerler;
+    const { cumartesi = "" } = degerler;
     t = (await (await istek("POST", "denetle", { baslama_tarihi: b.baslama, bitis_tarihi: b.bitis, cumartesi })).json()).takvim;
   }
-  $("karsilama").replaceChildren(karsilama(`Merhaba ${kisi.ad.split(" ")[0]}!`, ...siradaki(b), "Küçük adımlar, büyük hayaller"));
-  $("pano").replaceChildren(surecKarti(b), kalanKarti(b, t, bilgi.yillar[bilgi.varsayilan_yil]), yuklemeKarti(b), takvimKarti(b, t, bilgi), belgelerKarti(belgeler));
+  const kagit = el("div", { class: "kagit" });
+  kagitKur(kagit)(degerler);
+  bant.replaceChildren(siradakiIs(b), el("div", { class: "bant-kagit", "aria-hidden": "true" }, kagit));
+  $("pano").replaceChildren(
+    el("div", {}, yuklemeKarti(b), belgelerKarti(belgeler)),
+    el("div", { class: "yan-sutun" }, kalanKarti(b, t, bilgi.yillar[bilgi.varsayilan_yil]), takvimKarti(b, t, bilgi)));
 }
 
-const kisi = await oku("ben");
-if (kisi.rol !== "ogrenci") location.replace("/");
-kabuk("Staj Portalı", { kisi });
+const [kisi] = await acilis("ogrenci");
+const bant = el("div", { class: "bant" });
+kabuk(`Merhaba ${kisi.ad.split(" ")[0]}`, { kisi, bant });
 yap(async () => {});

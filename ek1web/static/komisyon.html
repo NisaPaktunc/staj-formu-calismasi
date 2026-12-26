@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0f4a5a">
 <title>Komisyon, Staj Portalı</title>
 <link rel="icon" href="/simge.svg">
 <script src="/tema.js"></script>
@@ -12,13 +12,12 @@
 <script type="module" src="/komisyon.js"></script>
 </head>
 <body>
-<main class="genis-govde">
-  <div id="karsilama"></div>
-  <div class="suzgec" id="suzgec" role="group" aria-label="Duruma göre süz"></div>
-  <div class="baslik-satiri"><h2>Gelen belgeler</h2><label class="siralama">Sırala <select id="sira"><option value="baslama">Stajı önce başlayan</option><option value="yukleme">Son yüklenen</option><option value="sorun">Sorunu çok olan</option></select></label></div>
+<main class="genis-govde"><div class="panel">
+  <p class="ozet" id="ozet"></p>
+  <div class="liste-ust"><div class="suzgec" id="suzgec" role="group" aria-label="Duruma göre süz"></div><label class="siralama">Sırala <select id="sira"><option value="baslama">Stajı önce başlayan</option><option value="yukleme">Son yüklenen</option><option value="sorun">Sorunu çok olan</option></select></label></div>
   <p class="hata" id="hata" role="alert" hidden></p>
   <div id="liste"></div>
-</main>
+</div></main>
 <noscript><p class="deneme">Bu sayfa için tarayıcıda JavaScript açık olmalı.</p></noscript>
 </body>
 </html>

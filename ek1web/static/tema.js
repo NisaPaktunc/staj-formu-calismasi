@@ -17,7 +17,7 @@
   function uygula() {
     const tema = secilen ?? (sistem.matches ? "koyu" : "acik");
     document.documentElement.dataset.tema = tema;
-    document.querySelector('meta[name="theme-color"]').content = tema === "koyu" ? "#0f1830" : "#ffffff";
+    document.querySelector('meta[name="theme-color"]').content = tema === "koyu" ? "#10262d" : "#0f4a5a";
     document.dispatchEvent(new Event("tema"));
   }
 

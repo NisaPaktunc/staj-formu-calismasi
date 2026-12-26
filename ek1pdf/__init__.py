@@ -66,7 +66,7 @@ def sablon_oku(ad: str = ETKIN_SABLON) -> Sablon:
 
 
 @lru_cache(maxsize=1)
-def _yazi_tipi() -> TTFont:
+def yazi_tipi() -> TTFont:
     yazi = TTFont(YAZI, BytesIO((_KAYNAK / "yazi" / "LiberationSerif-Regular.ttf").read_bytes()))
     pdfmetrics.registerFont(yazi)
     return yazi
@@ -143,7 +143,7 @@ def pdf_uret(degerler: dict[str, str], ornek: bool = True, sablon: Sablon | None
     Boş değerin hücresi boş kalır. Yazılamayan değer kırpılmaz, YazilamayanAlan verir.
     """
     sablon = sablon or sablon_oku()
-    karakterler = _yazi_tipi().face.charToGlyph
+    karakterler = yazi_tipi().face.charToGlyph
     yazici = PdfWriter(clone_from=PdfReader(BytesIO(sablon.pdf)))
     sayfa = yazici.pages[0]
     en, boy = float(sayfa.mediabox.width), float(sayfa.mediabox.height)

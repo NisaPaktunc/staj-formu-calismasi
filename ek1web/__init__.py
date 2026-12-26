@@ -31,6 +31,11 @@ from . import belgeler, denetim
 SUPABASE_AYARLARI = ("POSTGRES_URL", "SUPABASE_URL", "SUPABASE_SECRET_KEY")
 EN_KISA_SIFRE = 10
 OTURUM_SURESI = timedelta(hours=12)
+HTTP_MESAJLARI = {
+    404: "Aranan bulunamadı.",
+    413: "Dosya çok büyük.",
+    500: "Sunucuda beklenmeyen bir hata oldu. Biraz sonra yeniden deneyin.",
+}
 
 
 def _gizli_anahtar(klasor: Path) -> str:
@@ -137,6 +142,8 @@ def _sayfalar(app: Flask) -> None:
         "/inceleme/<kimlik>": "inceleme.html",
         "/takvim": "staj-takvimi.html",
         "/sorular": "sorular.html",
+        "/kurallar": "kurallar.html",
+        "/istatistik": "istatistik.html",
     }.items():
         app.add_url_rule(
             adres, dosya + adres, lambda kimlik=None, dosya=dosya: app.send_static_file(dosya)
@@ -167,10 +174,11 @@ def _hatalar(app: Flask) -> None:
 
     @app.errorhandler(HTTPException)
     def http_hatasi(hata: HTTPException):
+        if hata.code < 400:
+            return hata  # yönlendirme
         if request.path.startswith("/api/"):
-            mesaj = "Dosya çok büyük." if hata.code == 413 else hata.name
-            return jsonify(hata=mesaj), hata.code
-        return hata
+            return jsonify(hata=HTTP_MESAJLARI.get(hata.code, "İstek işlenemedi.")), hata.code
+        return app.send_static_file("hata.html"), hata.code
 
 
 def _komutlar(app: Flask, depo: Depo | None) -> None:

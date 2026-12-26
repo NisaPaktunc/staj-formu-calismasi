@@ -1,0 +1,31 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+.venv/
+
+# Yerel hesaplar, yüklenen belgeler ve oturum anahtarı
+veri/
+*.db
+*.sqlite*
+
+# Anahtarlar
+.env
+.env.*
+.vercel/
+
+# Gerçek belgeler ve sonuçlar GitHub'a gitmez. Belge ve görüntüler varsayılan olarak
+# dışarıdadır; tek istisna boş form şablonudur.
+gercek-belgeler/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.heic
+*.tif
+*.tiff
+*.docx
+*.xlsx
+*.csv
+!ek1pdf/sablonlar/*.pdf

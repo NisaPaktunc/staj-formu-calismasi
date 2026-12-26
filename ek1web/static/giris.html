@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>Giriş, Staj Portalı</title>
+<link rel="icon" href="/simge.svg">
+<script src="/tema.js"></script>
+<link rel="stylesheet" href="/stil.css">
+<script type="module" src="/giris.js"></script>
+</head>
+<body>
+<main class="genis-govde giris-sayfasi">
+  <section class="karsilama">
+    <div class="karsilama-yazi"><h2>Staj belgeniz tek yerde</h2><p>Formu doldurun, imzalatın, yükleyin. Komisyonun kararını buradan izleyin.</p></div>
+  </section>
+  <form id="giris" class="kart">
+    <h2>Giriş</h2>
+    <div class="alan"><label for="ad">Kullanıcı adı</label><input id="ad" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div class="alan"><label for="sifre">Şifre</label><input id="sifre" type="password" autocomplete="current-password" required></div>
+    <p class="hata" id="hata" role="alert" hidden></p>
+    <button class="dugme ana">Giriş yap</button>
+    <p class="ipucu">Kayıt kapalıdır, size verilen deneme hesabını kullanın. Hesabınız yoksa <a href="/deneme">formu giriş yapmadan deneyebilirsiniz</a>.</p>
+  </form>
+</main>
+<noscript><p class="deneme">Bu sayfa için tarayıcıda JavaScript açık olmalı.</p></noscript>
+</body>
+</html>

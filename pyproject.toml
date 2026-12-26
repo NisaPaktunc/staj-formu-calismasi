@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ek1denetim"
+version = "0.1.0"
+description = "EK-1 yaz stajı kabul formu (ORN.FR.0001): kural motoru ve öğrenci ekranı"
+requires-python = ">=3.12"
+dependencies = ["flask>=3.1,<4", "pypdf>=6,<8", "reportlab>=4,<6", "pypdfium2>=5,<6", "pillow>=11,<14", "psycopg[binary,pool]>=3.2,<4"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["ek1denetim", "ek1pdf", "ek1surec", "ek1web"]
+
+[tool.setuptools.package-data]
+ek1denetim = ["takvim.json"]
+ek1surec = ["supabase.sql"]
+ek1pdf = ["sablonlar/*", "yazi/*"]
+ek1web = ["static/**/*"]
+
+# Vercel her yayında bağımlılıkları kurduktan sonra çalıştırır
+[tool.vercel.scripts]
+build = "python -m flask --app app yayin-kur"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

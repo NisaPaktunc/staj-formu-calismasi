@@ -1,0 +1,194 @@
+{
+  "ad": "ORN.FR.0001, revizyon 00",
+  "kaynak": "Bu proje için çizilmiş örnek form (ek1pdf/sablon_ciz.py)",
+  "taninma": [
+    "ORN.FR.0001",
+    "01.02.2025",
+    "EK-1"
+  ],
+  "birim": "Hücreler [sol, üst, sağ, alt]; sayfanın sol üst köşesinden, punto olarak",
+  "sayfa": [
+    595.32,
+    841.92
+  ],
+  "hucreler": {
+    "ogrenci_ad_soyad": [
+      150,
+      172.0,
+      285,
+      190.0
+    ],
+    "ogrenci_no": [
+      420,
+      172.0,
+      555.0,
+      190.0
+    ],
+    "tc_ve_uyruk": [
+      150,
+      190.0,
+      285,
+      208.0
+    ],
+    "dogum_tarihi": [
+      420,
+      190.0,
+      555.0,
+      208.0
+    ],
+    "ogrenci_iletisim": [
+      150,
+      208.0,
+      555.0,
+      226.0
+    ],
+    "onceki_stajlar": [
+      150,
+      226.0,
+      555.0,
+      244.0
+    ],
+    "firma_adi": [
+      150,
+      268.0,
+      555.0,
+      286.0
+    ],
+    "faaliyet_alani": [
+      150,
+      286.0,
+      285,
+      304.0
+    ],
+    "baslama_tarihi": [
+      420,
+      286.0,
+      555.0,
+      304.0
+    ],
+    "firma_telefon": [
+      150,
+      304.0,
+      285,
+      322.0
+    ],
+    "bitis_tarihi": [
+      420,
+      304.0,
+      555.0,
+      322.0
+    ],
+    "faks": [
+      150,
+      322.0,
+      285,
+      340.0
+    ],
+    "staj_turu_ve_gun": [
+      420,
+      322.0,
+      555.0,
+      340.0
+    ],
+    "firma_eposta": [
+      150,
+      340.0,
+      285,
+      358.0
+    ],
+    "cumartesi": [
+      420,
+      340.0,
+      555.0,
+      358.0
+    ],
+    "calisan_sayisi": [
+      150,
+      358.0,
+      285,
+      376.0
+    ],
+    "ucret": [
+      420,
+      358.0,
+      555.0,
+      376.0
+    ],
+    "muhendis_sayisi": [
+      150,
+      376.0,
+      285,
+      394.0
+    ],
+    "yurt_disi": [
+      420,
+      376.0,
+      555.0,
+      394.0
+    ],
+    "yetkili_ad_soyad": [
+      150,
+      422,
+      555.0,
+      440
+    ],
+    "yetkili_unvan": [
+      150,
+      440,
+      380,
+      460
+    ],
+    "yetkili_eposta": [
+      150,
+      460,
+      380,
+      480
+    ],
+    "yetkili_telefon": [
+      150,
+      480,
+      380,
+      500
+    ]
+  },
+  "bos_kalacak": {
+    "firma_imza_kase": [
+      380,
+      440,
+      555.0,
+      500
+    ],
+    "ogrenci_onayi": [
+      40.0,
+      520,
+      297,
+      634
+    ],
+    "komisyon_onayi": [
+      297,
+      520,
+      555.0,
+      634
+    ]
+  },
+  "diger_yerler": {
+    "belge_turu": [
+      40.0,
+      30,
+      555.0,
+      124
+    ],
+    "baslik_kutusu": [
+      395,
+      30,
+      555.0,
+      100
+    ],
+    "ogrenci_imza_tarih": [
+      40.0,
+      606,
+      297,
+      634
+    ]
+  }
+}

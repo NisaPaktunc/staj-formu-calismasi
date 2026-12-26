@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>Takvim, Staj Portalı</title>
+<link rel="icon" href="/simge.svg">
+<script src="/tema.js"></script>
+<link rel="stylesheet" href="/stil.css">
+<script type="module" src="/staj-takvimi.js"></script>
+</head>
+<body>
+<main class="genis-govde">
+  <p class="hata" id="hata" role="alert" hidden></p>
+  <div class="takvim-sayfasi">
+    <section class="kart" aria-labelledby="plan-baslik">
+      <h2 id="plan-baslik">Staj tarihlerini planlayın</h2>
+      <p class="soluk">Başlama gününe dokunun. 20 iş gününün dolduğu gün ve son yükleme tarihi hesaplanır.</p>
+      <label class="onay-kutusu"><input type="checkbox" id="cumartesi"> <span>Staj yerinde cumartesi de çalışılıyor</span></label>
+      <div class="takvim" id="takvim"></div>
+      <div class="tarih-ozeti" id="ozet" aria-live="polite"></div>
+    </section>
+    <section class="kart" aria-labelledby="tarih-baslik">
+      <h2 id="tarih-baslik">Önemli tarihler</h2>
+      <ul class="tarihler" id="tarihler"></ul>
+      <p class="ipucu">Staj dönemi ve başvuru günleri bu proje için uydurulmuş örneklerdir. Yalnızca resmî ve dinî bayramlar gerçektir.</p>
+    </section>
+  </div>
+</main>
+<noscript><p class="deneme">Bu sayfa için tarayıcıda JavaScript açık olmalı.</p></noscript>
+</body>
+</html>

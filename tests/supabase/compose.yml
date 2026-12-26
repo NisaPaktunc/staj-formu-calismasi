@@ -1,0 +1,41 @@
+name: ek1-supabase-test
+services:
+  db:
+    image: supabase/postgres:17.6.1.136
+    ports: ["127.0.0.1:54322:5432"]
+    environment:
+      POSTGRES_PASSWORD: yerel
+      POSTGRES_HOST: /var/run/postgresql
+    configs:
+      - source: roller
+        target: /docker-entrypoint-initdb.d/init-scripts/99-roller.sql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 2s
+      retries: 40
+  storage:
+    image: supabase/storage-api:v1.112.8
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["127.0.0.1:55000:5000"]
+    environment:
+      ANON_KEY: kullanilmiyor
+      SERVICE_KEY: kullanilmiyor
+      AUTH_JWT_SECRET: yerel-deneme-anahtari-en-az-otuz-iki-karakter
+      DATABASE_URL: postgres://supabase_storage_admin:yerel@db:5432/postgres
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      GLOBAL_S3_BUCKET: yerel
+      TENANT_ID: yerel
+      REGION: yerel
+      FILE_SIZE_LIMIT: "52428800"
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5000/status"]
+      interval: 2s
+      retries: 40
+configs:
+  roller:
+    content: |
+      alter role supabase_storage_admin password 'yerel';
+      alter role postgres password 'yerel';

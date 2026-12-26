@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>EK-1 formu, Staj Portalı</title>
+<link rel="icon" href="/simge.svg">
+<script src="/tema.js"></script>
+<link rel="stylesheet" href="/stil.css">
+<script type="module" src="/uygulama.js"></script>
+</head>
+<body>
+<div class="form-notu"><div class="sonuc kotu-kutu" id="komisyon-notu" hidden></div><p class="bilgi" id="cikti-notu" hidden></p></div>
+<nav class="adimlar" aria-label="Form bölümleri"><ol id="adimlar"></ol></nav>
+
+<main class="govde">
+  <form id="form" novalidate autocomplete="off">
+    <p class="baglanti" id="baglanti" role="alert" hidden>Kontroller şu an çalışmıyor. Yazdıklarınız duruyor, bağlantı gelince yeniden denenecek.</p>
+    <div id="bolumler"></div>
+    <div class="gezinme">
+      <button type="button" class="dugme sade" id="geri">Geri</button>
+      <button type="submit" class="dugme ana" id="devam">Devam</button>
+    </div>
+    <p class="taslak" id="taslak"></p>
+  </form>
+
+  <aside class="onizleme" aria-label="Formun önizlemesi">
+    <div class="onizleme-baslik">
+      <h2>Formda böyle görünecek</h2>
+      <p>İmza ve kaşe yerleri boş çıkar.</p>
+    </div>
+    <div class="kagit-kaydir" tabindex="0" role="region" aria-label="EK-1 önizlemesi"><div class="kagit" id="kagit"></div></div>
+  </aside>
+</main>
+
+<noscript><p class="deneme">Bu sayfa için tarayıcıda JavaScript açık olmalı.</p></noscript>
+</body>
+</html>

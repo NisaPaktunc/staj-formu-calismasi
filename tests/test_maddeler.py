@@ -27,7 +27,7 @@ def test_bos_sayilan_degerler(madde, alan, bos):
 
 
 @pytest.mark.parametrize(
-    "no", ["202323709045", "2023 10203045", "20231020304A", "202710203001", "٢٠٢٣10203045"]
+    "no", ["202320203045", "2023 10203045", "20231020304A", "202710203001", "٢٠٢٣10203045"]
 )
 def test_ogrenci_no_yanlis(no):
     assert not dogru_mu(1, ogrenci_no=no)

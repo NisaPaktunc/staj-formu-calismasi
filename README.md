@@ -1,13 +1,41 @@
-# EK-1 staj formu
+# Staj formu denetim sistemi
 
-> **Bu bir ders projesidir.** Hiçbir kurumun resmî sistemi değildir ve resmî işlemde kullanılamaz.
-> Depoda ve sitede gerçek öğrenci, firma, imza, kaşe ya da belge yoktur; örneklerin hepsi uydurmadır.
-> Form, belge numarası, öğrenci numarası düzeni, staj dönemleri ve başvuru günleri de bu proje için hazırlanmış örneklerdir.
-> Siteye gerçek bilgi ya da belge girmeyin.
+Öğrencinin yaz stajı kabul formunu doldurduğu, imzalı belgeyi yüklediği ve staj komisyonunun belgeyi inceleyip karar verdiği bir web sitesi. Sistem her belgeyi 25 maddeye göre denetleyip gerekçeli bir ön karar hazırlar. Son kararı her zaman komisyon verir.
 
-Yaz stajı kabul formu için web sistemi: öğrenci formu doldurur, imzalı belgeyi yükler, komisyon kendi panelinde karar verir.
+> **Bu proje bir ders ödevidir.** Hiçbir kurumun resmî sistemi değildir ve resmî işlemde kullanılamaz.
+>
+> - Depoda gerçek öğrenci, firma, imza, kaşe ya da belge yoktur. Kişiler, firmalar ve belgeler uydurmadır.
+> - Form, belge numarası, öğrenci numarası düzeni, staj dönemleri ve başvuru günleri de bu proje için hazırlanmış örneklerdir.
+> - Çalıştırırsanız siz de gerçek bilgi ya da belge girmeyin.
 
-Dört parçadan oluşur:
+| Öğrencinin ana sayfası | Komisyonun inceleme ekranı |
+|---|---|
+| ![Öğrencinin ana sayfası: sıradaki iş, belge yükleme ve staj takvimi](docs/ekran/ogrenci.png) | ![İnceleme ekranı: solda yüklenen belge, sağda maddeler ve ön kararlar](docs/ekran/komisyon.png) |
+
+## Neler yapıyor?
+
+**Öğrenci**
+
+- Formu bölüm bölüm doldurur, hataları yazarken görür.
+- Staj takviminde iş günlerini, tatilleri ve son yükleme gününü görür.
+- Doldurulmuş PDF'i indirir, imzalatıp kaşeletir ve taranmış halini yükler.
+- Belgesinin durumunu izler, karar verilince denetim raporunu indirir.
+
+**Komisyon**
+
+- Gelen belgeleri listeler; belgeyi ve maddelerin ön kararlarını yan yana inceler.
+- Belgeyi onaylar ya da açıklama yazarak düzeltme ister.
+- En sık yapılan hataları ve ön kararlarla ne kadar uyuştuğunu istatistik sayfasında görür.
+
+**Sistem**
+
+- Kimlik numarası, telefon, tarih ve iş günü gibi bilgileri kodla denetler.
+- Belge hiç basılmadan yüklenmişse ya da üzerine sonradan resim eklenmişse komisyonu uyarır.
+- İstenirse yapay zekâyla belgedeki yazıları okur ve sistemdeki kayıtla karşılaştırır. Okumanın doğruluğu gerçek bir modelle henüz ölçülmedi.
+
+Python, Flask ve düz JavaScript ile yazıldı. Kod, Claude Code yardımıyla geliştirildi.
+
+## Klasörler
 
 | Klasör | İş |
 |---|---|
@@ -17,6 +45,8 @@ Dört parçadan oluşur:
 | `ek1web` | Ekranlar ve servis |
 
 ## Çalıştırma
+
+Python 3.12 ya da üstü gerekir.
 
 ```
 pip install -e .

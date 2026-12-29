@@ -16,7 +16,7 @@ veri/
 .vercel/
 
 # Gerçek belgeler ve sonuçlar GitHub'a gitmez. Belge ve görüntüler varsayılan olarak
-# dışarıdadır; tek istisna boş form şablonudur.
+# dışarıdadır; istisnalar boş form şablonu ve README'deki ekran görüntüleridir.
 gercek-belgeler/
 *.pdf
 *.png
@@ -29,3 +29,4 @@ gercek-belgeler/
 *.xlsx
 *.csv
 !ek1pdf/sablonlar/*.pdf
+!docs/ekran/*.png

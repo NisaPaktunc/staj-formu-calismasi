@@ -1,5 +1,5 @@
 import { el, noktali } from "./arac.js";
-import { belgeOkut, durumEtiketi, hataGoster, istek, kabuk, oku, sor, yukleneniIndir, zamanYaz } from "./ortak.js";
+import { acilis, belgeOkut, durumEtiketi, hataGoster, istek, kabuk, raporuIndir, sor, yukleneniIndir, zamanYaz } from "./ortak.js";
 
 const $ = (id) => document.getElementById(id);
 const belgeId = location.pathname.split("/").pop();
@@ -153,12 +153,27 @@ async function gonder(onaylandi) {
   }
 }
 
-function verilenKarar(k) {
+function verilenKarar(k, sira) {
+  // Üye açıklamada her maddeyi yazmamış olabilir.
+  const yazilmayan = k.yanlislar.filter((ad) => !k.aciklama.includes(ad));
   return el("div", { class: `sonuc ${k.onaylandi ? "iyi-kutu" : "kotu-kutu"}` },
     el("h3", {}, k.onaylandi ? "Onaylandı" : "Düzeltme istendi"),
     k.aciklama && el("p", { class: "cok-satir" }, k.aciklama),
+    yazilmayan.length > 0 && el("p", {}, `Yanlış bulunan diğer maddeler: ${yazilmayan.join(", ")}.`),
     !k.isyeri_uygun && el("p", {}, "İşyeri uygun bulunmadı."),
-    el("p", { class: "soluk" }, `${k.uye}, ${zamanYaz(k.zaman)}`));
+    el("p", { class: "soluk" }, `${k.uye}, ${zamanYaz(k.zaman)}`),
+    // Rapor en son karar içindir; geçmişte en yeni karar başta durur.
+    sira === 0 && el("div", { class: "eylemler" }, el("button", { type: "button", class: "dugme sade", onclick: raporAl }, "Denetim raporunu indir")));
+}
+
+async function raporAl() {
+  $("hata").hidden = true;
+  try {
+    await raporuIndir(belgeId);
+  } catch (hata) {
+    hataGoster($("hata"), hata);
+    $("hata").scrollIntoView({ block: "center" });
+  }
 }
 
 const KAYDA_GORE = "Ön kararlar, öğrencinin sisteme yazdığı bilgilere göre verildi; belgedeki yazının kayıtla aynı olduğunu kontrol edin.";
@@ -209,8 +224,7 @@ function denetimKur() {
 
 const incele = async () => (await istek("POST", `belgeler/${belgeId}/incele`)).json();
 
-const kisi = await oku("ben");
-if (kisi.rol !== "komisyon") location.replace("/");
+const [kisi] = await acilis("komisyon");
 kabuk("Belge inceleme", { kisi, dugmeler: [el("a", { class: "dugme sade", href: "/komisyon" }, "Listeye dön")] });
 try {
   belge = await incele();

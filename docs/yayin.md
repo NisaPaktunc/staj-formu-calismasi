@@ -24,7 +24,7 @@ Her şey ücretsiz planlarla yapılır. Bir adım kart isterse eklemeyin, orada 
 2. Vercel'de **Settings → Environment Variables** bölümüne `GEMINI_API_KEY` adıyla ekleyin. Sohbete ya da depoya yazmayın.
 3. **Deployments** sekmesinden **Redeploy** deyin; ayar ancak yeni yayında geçerli olur.
 
-Kapatmak için ayarı silip yeniden yayınlayın. Okuma, gerçek anahtarla henüz denenmedi.
+Kapatmak için ayarı silip yeniden yayınlayın. Gerçek modelin okuma doğruluğu henüz ölçülmedi.
 
 ## Nasıl çalışır?
 
@@ -47,7 +47,7 @@ Denendi (25.12.2026, uydurma verilerle):
 - Tarayıcıda giriş, büyük dosyanın reddi, doğrudan yükleme, inceleme ve indirme
 - `vercel build` ile paketleme; oluşan Python 3.12 ortamında kurulum komutu ve giriş
 
-Gerçek hesaplar açılana kadar denenemez:
+Buradan denenemez, yalnızca yayındaki sitede görülür:
 
 - Vercel'deki gerçek yayın ve Supabase bağlantısının yazdığı ayarlar
 - Supabase'in kendi bağlantı havuzu (Supavisor) ve API ağ geçidi. Yeni tür gizli anahtar (`sb_secret_...`) burada küçük bir taklitle denendi.

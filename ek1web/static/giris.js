@@ -1,7 +1,10 @@
+import { ORNEK } from "./alanlar.js";
+import { kagitKur } from "./kagit.js";
 import { hataGoster, istek, kabuk } from "./ortak.js";
 
 const $ = (id) => document.getElementById(id);
-kabuk("Staj Portalı");
+kabuk("Yaz stajı kabul formu");
+kagitKur($("kagit"))({ ...ORNEK, baslama_tarihi: "2027-07-12", bitis_tarihi: "2027-08-09" });
 $("ad").focus();
 
 $("giris").addEventListener("submit", async (olay) => {

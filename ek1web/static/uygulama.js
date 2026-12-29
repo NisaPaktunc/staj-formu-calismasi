@@ -1,7 +1,7 @@
 import { ALANLAR, BOLUMLER, ORNEK } from "./alanlar.js";
 import { el, kisaTarih, uzunTarih } from "./arac.js";
 import { kagitKur } from "./kagit.js";
-import { hataGoster, indir, istek, kabuk, oku, oturum, sor } from "./ortak.js";
+import { acilis, hataGoster, indir, istek, kabuk, oku, oturum, sor } from "./ortak.js";
 import { takvimKur } from "./takvim.js";
 
 const $ = (id) => document.getElementById(id);
@@ -465,14 +465,16 @@ let takvimBilgisi = null;
 const kagitCiz = kagitKur($("kagit"));
 
 if (belgeId) {
-  const [kisi, belge] = await Promise.all([oku("ben"), oku(`belgeler/${belgeId}`)]);
+  const [kisi, belge] = await acilis("ogrenci", `belgeler/${belgeId}`);
   // Komisyona gönderilmiş belge değiştirilemez; liste sayfası durumunu gösterir.
-  if (kisi.rol !== "ogrenci" || !["taslak", "imza_bekliyor", "duzeltme"].includes(belge.durum)) location.replace("/");
+  if (!["taslak", "imza_bekliyor", "duzeltme"].includes(belge.durum)) location.replace("/");
   durum.degerler = { ...belge.degerler };
   kaydedilen = JSON.stringify(doluDegerler());
   if (belge.karar && !belge.karar.onaylandi) {
     $("komisyon-notu").hidden = false;
     $("komisyon-notu").append(el("h2", {}, "Komisyonun düzeltme notu"), el("p", { class: "cok-satir" }, belge.karar.aciklama));
+    const digerleri = belge.karar.yanlislar.filter((ad) => !belge.karar.aciklama.includes(ad));
+    if (digerleri.length) $("komisyon-notu").append(el("p", {}, `Yanlış bulunan diğer maddeler: ${digerleri.join(", ")}.`));
   }
   if (belge.durum !== "taslak") {
     $("cikti-notu").hidden = false;

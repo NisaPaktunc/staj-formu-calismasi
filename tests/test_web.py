@@ -135,7 +135,7 @@ def test_takvim(ortam):
 
 
 @pytest.mark.parametrize(
-    "adres", ["/deneme", "/ana-sayfa", "/belgelerim", "/komisyon", "/takvim", "/sorular", "/form/x", "/inceleme/x"]
+    "adres", ["/deneme", "/ana-sayfa", "/belgelerim", "/komisyon", "/takvim", "/sorular", "/kurallar", "/istatistik", "/form/x", "/inceleme/x", "/yok"]
 )
 def test_her_sayfa_temayi_stilden_once_uygular(ortam, adres):
     sayfa = ortam.istemci().get(adres).get_data(as_text=True)

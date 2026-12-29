@@ -1,13 +1,12 @@
 import { el, noktali } from "./arac.js";
-import { durumEtiketi, gunFarki, hataGoster, istek, kabuk, karsilama, oku, sor } from "./ortak.js";
-import { simge } from "./simgeler.js";
+import { acilis, durumEtiketi, gunFarki, hataGoster, istek, kabuk, oku, sor } from "./ortak.js";
 
 const $ = (id) => document.getElementById(id);
 const SUZGECLER = [
-  ["bekleyen", "Karar bekleyen", "kum", (b) => ["yuklendi", "komisyonda"].includes(b.durum)],
-  ["duzeltme", "Düzeltme istenen", "geri", (b) => b.durum === "duzeltme"],
-  ["onaylandi", "Onaylanan", "tamam", (b) => b.durum === "onaylandi"],
-  ["hepsi", "Hepsi", "liste", () => true],
+  ["bekleyen", "Karar bekleyen", (b) => ["yuklendi", "komisyonda"].includes(b.durum)],
+  ["duzeltme", "Düzeltme istenen", (b) => b.durum === "duzeltme"],
+  ["onaylandi", "Onaylanan", (b) => b.durum === "onaylandi"],
+  ["hepsi", "Hepsi", () => true],
 ];
 const SIRALAR = {
   baslama: (a, b) => (a.baslama || "9").localeCompare(b.baslama || "9"),
@@ -35,33 +34,33 @@ function sorun(b) {
 
 function ciz() {
   $("suzgec").replaceChildren(
-    ...SUZGECLER.map(([ad, yazi, resim, uygun]) =>
-      el("button", { type: "button", "aria-pressed": ad === secili ? "true" : "false", onclick: () => { secili = ad; ciz(); } }, 
-        el("span", { class: `yuvarlak yuvarlak-${ad}` }, simge(resim)), el("span", {}, yazi), el("strong", {}, String(belgeler.filter(uygun).length)))),
+    ...SUZGECLER.map(([ad, yazi, uygun]) =>
+      el("button", { type: "button", "aria-pressed": ad === secili ? "true" : "false", onclick: () => { secili = ad; ciz(); } },
+        yazi, " ", el("span", { class: "sayi" }, String(belgeler.filter(uygun).length)))),
   );
-  const gorunen = belgeler.filter(SUZGECLER.find(([ad]) => ad === secili)[3]).sort(SIRALAR[$("sira").value]);
+  const gorunen = belgeler.filter(SUZGECLER.find(([ad]) => ad === secili)[2]).sort(SIRALAR[$("sira").value]);
   $("liste").replaceChildren(
     gorunen.length
-      ? el("ul", { class: "belge-listesi" }, ...gorunen.map((b) =>
-          el("li", {},
-            el("a", { href: `/inceleme/${b.id}` },
-              el("span", { class: "kim" }, el("strong", {}, b.ogrenci || "Adı yazılmamış"), el("span", { class: "soluk" }, b.ogrenci_no)),
-              el("span", {}, el("span", {}, b.firma), el("span", { class: "soluk" }, `${noktali(b.baslama)} - ${noktali(b.bitis)}`, kalan(b) && `, ${kalan(b)}`)),
-              sorun(b),
-              el("span", { class: "sagda" }, durumEtiketi(b.durum), b.yukleme.sira > 1 && el("span", { class: "soluk" }, `${b.yukleme.sira}. yükleme`))))))
-      : el("p", { class: "kart bos" }, "Bu durumda belge yok."),
+      ? el("table", { class: "belge-listesi" },
+          el("thead", {}, el("tr", {}, ...["Öğrenci", "Staj yeri", "Staj tarihleri", "Denetim", "Durum"].map((b) => el("th", { scope: "col" }, b)))),
+          el("tbody", {}, ...gorunen.map((b) =>
+            el("tr", {},
+              el("td", {}, el("a", { href: `/inceleme/${b.id}` }, b.ogrenci || "Adı yazılmamış"), el("span", { class: "soluk" }, b.ogrenci_no)),
+              el("td", {}, b.firma),
+              el("td", {}, `${noktali(b.baslama)} - ${noktali(b.bitis)}`, kalan(b) && el("span", { class: "soluk" }, kalan(b))),
+              el("td", {}, sorun(b)),
+              el("td", {}, durumEtiketi(b.durum), b.yukleme.sira > 1 && el("span", { class: "soluk" }, `${b.yukleme.sira}. yükleme`))))))
+      : el("p", { class: "bos" }, "Bu durumda belge yok."),
   );
 }
 
-function karsilamaCiz() {
-  const bekleyen = belgeler.filter(SUZGECLER[0][3]).sort(SIRALAR.baslama);
+function ozetCiz() {
+  const bekleyen = belgeler.filter(SUZGECLER[0][2]).sort(SIRALAR.baslama);
   const ilk = bekleyen[0];
-  $("karsilama").replaceChildren(
-    karsilama(
-      ilk ? `${bekleyen.length} belge kararınızı bekliyor` : "Bekleyen belge yok",
-      ilk ? `Stajı en önce başlayan: ${ilk.ogrenci || "Adı yazılmamış"}, ${ilk.firma}${kalan(ilk) && ` (${kalan(ilk)})`}.` : "Yeni bir belge yüklenince burada görünecek.",
-      ilk && el("a", { class: "dugme ana", href: `/inceleme/${ilk.id}` }, "İncele"),
-    ),
+  $("ozet").replaceChildren(
+    ...(ilk
+      ? [`${bekleyen.length} belge kararınızı bekliyor. Stajı en önce başlayan: `, el("a", { href: `/inceleme/${ilk.id}` }, ilk.ogrenci || "Adı yazılmamış"), `, ${ilk.firma}${kalan(ilk) && ` (${kalan(ilk)})`}.`]
+      : ["Bekleyen belge yok. Yeni bir belge yüklenince burada görünecek."]),
   );
 }
 
@@ -69,7 +68,7 @@ async function yukle() {
   try {
     belgeler = await oku("belgeler");
     ciz();
-    karsilamaCiz();
+    ozetCiz();
   } catch (hata) {
     hataGoster($("hata"), hata);
   }
@@ -89,7 +88,6 @@ async function sifirla(olay) {
 }
 
 $("sira").addEventListener("change", ciz);
-const kisi = await oku("ben");
-if (kisi.rol !== "komisyon") location.replace("/");
-kabuk("Komisyon paneli", { kisi, dugmeler: [el("button", { type: "button", class: "dugme sade", id: "sifirla", onclick: sifirla }, "Örnek verileri sıfırla")] });
+const [kisi] = await acilis("komisyon");
+kabuk("Gelen belgeler", { kisi, dugmeler: [el("button", { type: "button", class: "dugme sade", id: "sifirla", onclick: sifirla }, "Örnek verileri sıfırla")] });
 yukle();

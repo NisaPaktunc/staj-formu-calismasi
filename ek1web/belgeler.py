@@ -10,11 +10,13 @@ from flask import Blueprint, Response, current_app, g, jsonify, redirect, reques
 from ek1denetim.belge import TURKIYE
 from ek1pdf import sablon_oku
 from ek1surec import INCELENMEDI, Surec, SurecHatasi
+from ek1surec.istatistik import karar_ozeti
 from ek1surec.modeller import BelgeKaydi, Durum, KomisyonKarari, Kullanici, Rol
 from ek1surec.okuma import OkumaHatasi
 from ek1surec.on_denetim import BASILMAMIS_NOTU, MADDELER, formdaki_degerler, okuma_farklari
 from ek1surec.ornekler import ornekleri_kur
 from ek1surec.pdf_dosyasi import EN_BUYUK_DOSYA, sayfa_resmi, sayfa_sayisi
+from ek1surec.rapor import rapor_uret
 from ek1surec.uyarilar import belge_uyarilari, tekrar_notlari
 
 from .denetim import basvuru_donemi, bugun, degerleri_oku, duz_yazi_mi, pdf_yaniti, varsayilan_yil
@@ -252,7 +254,25 @@ def yuklenen_sayfa(yukleme_id: str, no: int):
     return Response(resim, mimetype="image/jpeg")
 
 
+@uclar.get("/belgeler/<belge_id>/rapor")
+@girisli
+def rapor(belge_id: str):
+    """Son kararın raporu; öğrenci kendi belgesininkini indirebilir."""
+    b = surec().belge(belge_id, g.kullanici)
+    if b.son_karar is None:
+        raise SurecHatasi("Bu belge için henüz karar verilmedi.", 404)
+    return pdf_yaniti(rapor_uret(b, b.son_karar), "ek1-denetim-raporu.pdf")
+
+
 # --- Komisyon ---
+
+
+@uclar.get("/istatistik")
+@girisli
+def istatistik():
+    if g.kullanici.rol is not Rol.KOMISYON:
+        raise SurecHatasi("Bu işlem için yetkiniz yok.", 403)
+    return jsonify(karar_ozeti(surec().depo.belgeler(g.kullanici)))
 
 
 def _yer(no: int) -> list[list[float]]:

@@ -32,7 +32,6 @@ export async function istek(yontem, yol, govde) {
 
 export const oku = async (yol) => (await istek("GET", yol)).json();
 
-// Dosyayı, varsa doğrudan dosya sunucusuna, yoksa uygulamaya gönderir.
 // Yüklenen belgeyi yapay zekâya okutur. Okunamazsa sayfa yine çalışır, nedenini döndürür.
 export async function belgeOkut(belgeId) {
   try {
@@ -42,6 +41,7 @@ export async function belgeOkut(belgeId) {
   }
 }
 
+// Dosyayı, varsa doğrudan dosya sunucusuna, yoksa uygulamaya gönderir.
 export async function belgeYukle(belgeId, dosya, onayTarihi) {
   const yol = `belgeler/${belgeId}/yukleme?onay_tarihi=${onayTarihi}`;
   const hedef = await (await istek("POST", `belgeler/${belgeId}/yukleme-adresi`)).json();
@@ -59,6 +59,9 @@ export async function belgeYukle(belgeId, dosya, onayTarihi) {
 // Yüklenmiş belge başka bir sunucudan gelebilir; tarayıcı bağlantı olarak açar.
 export const yukleneniIndir = (yuklemeId) => el("a", { href: `/api/yuklemeler/${yuklemeId}/pdf`, download: "" }).click();
 
+// Komisyonun kararını madde madde gösteren PDF
+export const raporuIndir = async (belgeId) => indir(await (await istek("GET", `belgeler/${belgeId}/rapor`)).blob(), "ek1-denetim-raporu.pdf");
+
 export function indir(blob, ad) {
   const adres = URL.createObjectURL(blob);
   el("a", { href: adres, download: ad }).click();
@@ -67,37 +70,67 @@ export function indir(blob, ad) {
 
 // Oturumdaki kişi; giriş yapılmamışsa null. Hesapların kapalı olduğu yayında `hesapVar` false olur.
 export async function oturum() {
-  const yanit = await fetch("/api/ben");
-  return { kisi: yanit.ok ? await yanit.json() : null, hesapVar: yanit.status !== 503 };
+  try {
+    const yanit = await fetch("/api/ben");
+    return { kisi: yanit.ok ? await yanit.json() : null, hesapVar: yanit.status !== 503 };
+  } catch {
+    return { kisi: null, hesapVar: true }; // bağlantı yok; sayfa yine görünsün
+  }
+}
+
+// Giriş isteyen sayfaların başı: kişiyi ve `yollar`daki verileri getirir. Rol uymuyorsa kişiyi
+// kendi sayfasına gönderir, veri gelmezse nedenini yazar; ikisinde de sayfanın kalanı çalışmaz.
+export async function acilis(rol, ...yollar) {
+  const veriler = Promise.all(yollar.map(oku));
+  veriler.catch(() => {}); // hata aşağıda, kişi belli olduktan sonra ele alınır
+  let kisi = null;
+  try {
+    kisi = await oku("ben");
+    if (kisi.rol === rol) return [kisi, ...(await veriler)];
+    location.replace("/");
+  } catch (hata) {
+    if (hata.kod !== 401) acilmadi(hata, kisi);
+  }
+  return new Promise(() => {});
+}
+
+function acilmadi(hata, kisi) {
+  const mesaj = el("p", { role: "alert" });
+  hataGoster(mesaj, hata);
+  document.body.replaceChildren(el("main", { class: "orta" },
+    el("div", { class: "kart bos" }, el("h2", {}, "Bu sayfa açılamadı"), mesaj, el("p", {}, el("a", { href: "/" }, "Ana sayfaya dön")))));
+  kabuk("Sayfa açılamadı", { kisi });
 }
 
 const MENU = {
-  ogrenci: [["/ana-sayfa", "ev", "Ana sayfa"], ["/belgelerim", "belge", "Belgelerim"]],
-  komisyon: [["/komisyon", "gelen", "Gelen belgeler"]],
-  konuk: [["/deneme", "kalem", "Formu dene"]],
-  ortak: [["/takvim", "takvim", "Takvim"], ["/sorular", "soru", "Sorular"]],
+  ogrenci: [["/ana-sayfa", "Ana sayfa"], ["/belgelerim", "Belgelerim"]],
+  komisyon: [["/komisyon", "Gelen belgeler"], ["/istatistik", "İstatistik"]],
+  konuk: [["/deneme", "Formu dene"]],
+  ortak: [["/takvim", "Takvim"], ["/kurallar", "Kurallar"], ["/sorular", "Sorular"]],
 };
 // Menüde olmayan sayfalar, bağlı oldukları menü öğesini etkin gösterir.
 const UST_SAYFA = [["/form/", "/belgelerim"], ["/inceleme/", "/komisyon"]];
 
 function menuKur(kisi, hesapVar) {
   const ogeler = [...MENU[kisi?.rol ?? "konuk"], ...MENU.ortak];
-  if (!kisi && hesapVar) ogeler.push(["/", "giris", "Giriş"]);
+  if (!kisi && hesapVar) ogeler.push(["/", "Giriş"]);
   const adres = UST_SAYFA.find(([bas]) => location.pathname.startsWith(bas))?.[1] ?? location.pathname;
   return el("nav", { class: "menu", "aria-label": "Ana menü" },
-    ...ogeler.map(([yol, resim, yazi]) => el("a", { href: yol, "aria-current": yol === adres ? "page" : null }, simge(resim), el("span", {}, yazi))));
+    ...ogeler.map(([yol, yazi]) => el("a", { href: yol, "aria-current": yol === adres ? "page" : null }, yazi)));
 }
 
-function temaSecici() {
-  const secenek = (tema, resim, ad) =>
-    el("button", { type: "button", "data-tema-sec": tema, "aria-label": ad, title: ad, onclick: () => window.temaSec(tema) }, simge(resim));
-  const kutu = el("div", { class: "tema-secici", role: "group", "aria-label": "Tema" }, secenek("acik", "gunes", "Açık tema"), secenek("koyu", "ay", "Koyu tema"));
+function temaDugmesi() {
+  const dugme = el("button", { type: "button", class: "tema-dugmesi", onclick: () => window.temaSec(document.documentElement.dataset.tema === "koyu" ? "acik" : "koyu") });
   const guncelle = () => {
-    for (const d of kutu.children) d.setAttribute("aria-pressed", d.dataset.temaSec === document.documentElement.dataset.tema ? "true" : "false");
+    const koyu = document.documentElement.dataset.tema === "koyu";
+    const ad = koyu ? "Açık temaya geç" : "Koyu temaya geç";
+    dugme.replaceChildren(simge(koyu ? "gunes" : "ay"));
+    dugme.setAttribute("aria-label", ad);
+    dugme.title = ad;
   };
   document.addEventListener("tema", guncelle);
   guncelle();
-  return kutu;
+  return dugme;
 }
 
 function hesapMenusu(kisi) {
@@ -106,7 +139,7 @@ function hesapMenusu(kisi) {
     location.assign("/");
   };
   const kutu = el("details", { class: "hesap" },
-    el("summary", { "aria-label": `Hesap: ${kisi.ad}` }, kisi.ad.charAt(0)),
+    el("summary", { "aria-label": `Hesap: ${kisi.ad}` }, el("span", {}, kisi.ad)),
     el("div", { class: "hesap-ic" }, el("strong", {}, kisi.ad), el("span", { class: "soluk" }, kisi.rol === "komisyon" ? "Komisyon üyesi" : "Öğrenci"),
       el("button", { type: "button", class: "dugme sade", id: "cikis", onclick: cikis }, "Çıkış yap")));
   document.addEventListener("click", (o) => { if (!kutu.contains(o.target)) kutu.open = false; });
@@ -118,34 +151,25 @@ function hesapMenusu(kisi) {
   return kutu;
 }
 
-const marka = () =>
-  el("div", { class: "marka" }, el("img", { src: "/simge.svg", alt: "", width: 40, height: 40 }),
-    el("p", {}, el("strong", {}, "Staj Portalı"), el("span", {}, "Ders projesi")));
-
-// Sayfanın içeriğini yan menü, üst çubuk ve ödev uyarısıyla çevreler.
-export function kabuk(baslik, { kisi = null, hesapVar = true, dugmeler = [] } = {}) {
-  const icerik = el("div", { class: "icerik" },
-    el("header", { class: "ust" },
-      el("img", { class: "ust-simge", src: "/simge.svg", alt: "", width: 34, height: 34 }),
-      el("h1", {}, baslik),
-      dugmeler.length > 0 && el("div", { class: "ust-dugmeler" }, ...dugmeler),
-      temaSecici(),
-      kisi && hesapMenusu(kisi)),
-    el("p", { class: "deneme" }, el("strong", {}, "Ders projesi, deneme sürümü."), " Hiçbir kurumun resmî sistemi değildir. Sitedeki kişi, firma ve belgeler uydurmadır. Gerçek kimlik, telefon, firma bilgisi ya da belge kullanmayın."));
-  icerik.append(...document.body.childNodes);
+// `bant`, renkli üst alanda başlığın altına gelir.
+// Sayfanın içeriğini üst çubuk, ödev uyarısı, sayfa başlığı ve alt bilgiyle çevreler.
+export function kabuk(baslik, { kisi = null, hesapVar = true, dugmeler = [], bant = null } = {}) {
+  const icerik = [...document.body.childNodes];
   document.body.append(
-    el("aside", { class: "yan" }, marka(), menuKur(kisi, hesapVar),
-      el("div", { class: "yan-alt" }, el("img", { src: "/cizim/baykus.svg", alt: "", width: 118, height: 126 }), el("p", {}, kisi?.rol === "ogrenci" ? `Kolay gelsin, ${kisi.ad.split(" ")[0]}!` : "Kolay gelsin!"))),
-    icerik,
+    el("header", { class: "ust" },
+      el("div", { class: "ust-ic" },
+        el("a", { class: "marka", href: "/" }, "Staj Portalı"),
+        menuKur(kisi, hesapVar),
+        temaDugmesi(),
+        kisi && hesapMenusu(kisi)),
+      el("p", { class: "deneme" }, el("strong", {}, "Ders projesi, deneme sürümü."), " Gerçek kişi, firma bilgisi ya da belge kullanmayın."),
+      el("div", { class: "sayfa-basi" }, el("h1", {}, baslik), dugmeler.length > 0 && el("div", { class: "ust-dugmeler" }, ...dugmeler)),
+      bant),
+    ...icerik,
+    el("footer", { class: "alt" },
+      el("p", {}, "Yaz stajı kabul formu (EK-1) için hazırlanmış bir öğrenci projesidir. Hiçbir kurumun resmî sistemi değildir. Sitedeki kişi, firma ve belgeler uydurmadır.")),
   );
   document.body.classList.add("hazir");
-}
-
-// Çizimli karşılama alanı
-export function karsilama(baslik, metin, eylem, elYazisi) {
-  return el("section", { class: "karsilama" },
-    el("div", { class: "karsilama-yazi" }, el("h2", {}, baslik), el("p", {}, metin), eylem),
-    elYazisi && el("p", { class: "el-yazisi", "aria-hidden": "true" }, elYazisi));
 }
 
 export function sor(baslik, metin, tamam) {
